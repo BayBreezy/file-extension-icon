@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.0.5
+
+[compare changes](https://github.com/BayBreezy/file-extension-icon/compare/v0.0.4...v0.0.5)
+
+### 🩹 Fixes
+
+- Update file icon mappings for markdown and nuxt configurations ([5921d57](https://github.com/BayBreezy/file-extension-icon/commit/5921d57))
+- Add dist/\*_/_.map to .npmignore to exclude source maps from npm package ([171bf05](https://github.com/BayBreezy/file-extension-icon/commit/171bf05))
+- Restructure tsdown.config.ts to separate entry points for better configuration ([2cc1828](https://github.com/BayBreezy/file-extension-icon/commit/2cc1828))
+- Update import path for module in demo.html ([d7ee58c](https://github.com/BayBreezy/file-extension-icon/commit/d7ee58c))
+- Update Node.js version matrix in CI configuration ([e56bc04](https://github.com/BayBreezy/file-extension-icon/commit/e56bc04))
+- Update paths in package.json for consistency in exports ([4522ab1](https://github.com/BayBreezy/file-extension-icon/commit/4522ab1))
+
+### 💅 Refactors
+
+- Disable declarationMap in tsconfig.json to prevent generation of declaration maps ([84c41f2](https://github.com/BayBreezy/file-extension-icon/commit/84c41f2))
+
+### 📖 Documentation
+
+- Add nuxt.config.ts to sample files in demo ([6872097](https://github.com/BayBreezy/file-extension-icon/commit/6872097))
+
+### 🏡 Chore
+
+- **release:** V0.0.4 ([8f27745](https://github.com/BayBreezy/file-extension-icon/commit/8f27745))
+- Update devDependencies to latest versions ([fdd3edc](https://github.com/BayBreezy/file-extension-icon/commit/fdd3edc))
+
+### 🤖 CI
+
+- Update build output checks in CI configuration ([c7b9dc7](https://github.com/BayBreezy/file-extension-icon/commit/c7b9dc7))
+
+### ❤️ Contributors
+
+- Behon Baker ([@BayBreezy](https://github.com/BayBreezy))
+
 ## v0.0.4
 
 [compare changes](https://github.com/BayBreezy/file-extension-icon/compare/v0.0.3...v0.0.4)
