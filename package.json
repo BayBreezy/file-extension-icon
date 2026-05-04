@@ -28,14 +28,14 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/src/index.d.mts",
-      "import": "./dist/src/index.mjs",
-      "require": "./dist/src/index.cjs"
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
     }
   },
-  "main": "./dist/src/index.cjs",
-  "module": "./dist/src/index.mjs",
-  "types": "./dist/src/index.d.mts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
   "bin": {
     "file-icon": "./dist/cli/index.cjs"
   },
