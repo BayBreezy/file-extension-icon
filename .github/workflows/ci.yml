@@ -122,9 +122,9 @@ jobs:
       - name: Check build output
         run: |
           ls -la dist/
-          test -f dist/src/index.cjs || exit 1
-          test -f dist/src/index.d.mts || exit 1
-          test -f dist/src/index.mjs || exit 1
+          test -f dist/index.cjs || exit 1
+          test -f dist/index.d.mts || exit 1
+          test -f dist/index.mjs || exit 1
           test -f dist/cli/index.cjs || exit 1
           test -f dist/cli/index.d.mts || exit 1
           test -f dist/cli/index.mjs || exit 1
