@@ -3,11 +3,14 @@ import { defineConfig } from "tsdown";
 export default defineConfig([
   // Library: one entry per import path. Shared code and icon data are split
   // into chunks, so "./material" and "./vsi" only load their own theme.
+  // react and vue are peerDependencies, so they stay external.
   {
     entry: {
       index: "./src/index.ts",
       material: "./src/material.ts",
       vsi: "./src/vsi.ts",
+      react: "./src/react.ts",
+      vue: "./src/vue.ts",
     },
     clean: true,
     format: ["cjs", "esm"],

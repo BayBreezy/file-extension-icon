@@ -9,7 +9,10 @@
     "file-extension",
     "folder",
     "typescript",
-    "esm"
+    "esm",
+    "react",
+    "vue",
+    "svg"
   ],
   "homepage": "https://github.com/BayBreezy/file-extension-icon",
   "bugs": {
@@ -57,6 +60,26 @@
         "default": "./dist/vsi.cjs"
       }
     },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.mts",
+        "default": "./dist/react.mjs"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.mts",
+        "default": "./dist/vue.mjs"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
@@ -90,6 +113,18 @@
     "*.{js,ts}": "eslint --fix",
     "*": "prettier --write --ignore-unknown"
   },
+  "peerDependencies": {
+    "react": ">=17",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
     "@commitlint/cli": "^21.3.0",
@@ -97,6 +132,7 @@
     "@eslint/js": "^10.0.1",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.1.2",
     "changelogen": "^0.6.2",
@@ -110,10 +146,12 @@
     "lint-staged": "^17.6.3",
     "picocolors": "^1.1.1",
     "prettier": "^3.10.1",
+    "react": "^19.3.1",
     "tsdown": "^0.23.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.46"
   },
   "packageManager": "npm@11.19.0"
 }
