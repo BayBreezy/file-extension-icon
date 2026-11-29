@@ -29,7 +29,7 @@ This project and everyone participating in it is governed by our commitment to p
 
 ### Prerequisites
 
-- Node.js 18 or higher
+- Node.js 22.22 or higher (required by the dev tooling: vitest 5, tsdown, lint-staged 17)
 - Git
 - A GitHub account
 

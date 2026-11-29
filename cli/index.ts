@@ -25,7 +25,7 @@ async function copyToClipboard(text: string): Promise<void> {
     const clipboardy = await import("clipboardy");
     await clipboardy.default.write(text);
   } catch (error) {
-    throw new Error("Clipboard not available: " + (error as Error).message);
+    throw new Error("Clipboard not available: " + (error as Error).message, { cause: error });
   }
 }
 
