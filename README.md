@@ -58,6 +58,22 @@ const tsIcon = getVSIFileIcon("app.ts");
 const vsiFolderIcon = getVSIFolderIcon("src", true);
 ```
 
+### Load Only One Theme
+
+If you only use one icon theme, import it from its own entry point. This loads just that theme's icon data, which keeps your bundle (and server start-up) much smaller:
+
+```ts
+// Material Icon Theme only (~0.9 MB of icon data instead of ~4.2 MB)
+import {
+  getMaterialFileIcon,
+  getMaterialFolderIcon,
+} from "@baybreezy/file-extension-icon/material";
+// VSCode Icons only
+import { getVSIFileIcon, getVSIFolderIcon } from "@baybreezy/file-extension-icon/vsi";
+```
+
+The root import (`@baybreezy/file-extension-icon`) still exports everything, as before.
+
 ### Framework Examples
 
 #### React / Vue / Svelte
@@ -208,15 +224,21 @@ npx file-icon -t material -y file -n "index.js" --copy
 
 This package contains comprehensive icon data for both Material and VSCode icon themes.
 
-- **Package size (compressed)**: ~2.6 MB
-- **Unpacked size**: ~8.6 MB
+- **Package size (compressed)**: ~2.7 MB
+- **Unpacked size**: ~8.9 MB (ESM and CommonJS builds)
 - **Includes**: Thousands of file and folder icons
 
-> **Note**: Modern bundlers with tree-shaking can significantly reduce the final bundle size by including only the icons you use. Ensure your bundler is configured for tree-shaking to optimize bundle size.
+| Import                                    | Icon data loaded |
+| ----------------------------------------- | ---------------- |
+| `@baybreezy/file-extension-icon`          | ~4.2 MB (both)   |
+| `@baybreezy/file-extension-icon/material` | ~0.9 MB          |
+| `@baybreezy/file-extension-icon/vsi`      | ~3.2 MB          |
 
 ### Optimization Tips
 
-1. **Import only what you need:**
+1. **Import only the theme you use** from `/material` or `/vsi` (see [Load Only One Theme](#load-only-one-theme)).
+
+2. **Import only what you need:**
 
    ```typescript
    // ✅ Good - Tree-shakeable
@@ -225,9 +247,7 @@ This package contains comprehensive icon data for both Material and VSCode icon 
    import * as Icons from "@baybreezy/file-extension-icon";
    ```
 
-2. **Use modern bundlers** with tree-shaking support (Vite, Rollup, esbuild, webpack 5+)
-
-3. **Consider code splitting** if you support multiple icon themes
+3. **Use modern bundlers** with tree-shaking support (Vite, Rollup, esbuild, webpack 5+). The package is marked `"sideEffects": false`.
 
 ## 🛠️ Development
 

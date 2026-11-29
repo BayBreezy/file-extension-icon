@@ -5,6 +5,7 @@ import { cancel, intro, isCancel, outro, select, spinner, text } from "@clack/pr
 import { program } from "commander";
 import pc from "picocolors";
 
+import { version } from "../package.json";
 import {
   materialFileExtensionsToIcons,
   materialFileNamesToIcons,
@@ -40,7 +41,7 @@ interface CliOptions {
 program
   .name("file-icon")
   .description("Get file and folder icons in your terminal")
-  .version("0.0.1")
+  .version(version)
   .option("-t, --theme <theme>", "Icon theme (material|vscode)")
   .option("-y, --type <type>", "Icon type (file|folder)")
   .option("-n, --name <name>", "File or folder name")
@@ -119,6 +120,7 @@ async function runCLI(options: CliOptions) {
           placeholder: type === "file" ? "index.js" : "components",
           validate(value) {
             if (!value) return "Name is required";
+            return undefined;
           },
         });
 

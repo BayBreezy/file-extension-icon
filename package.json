@@ -28,26 +28,53 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.cjs"
-    }
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./material": {
+      "import": {
+        "types": "./dist/material.d.mts",
+        "default": "./dist/material.mjs"
+      },
+      "require": {
+        "types": "./dist/material.d.cts",
+        "default": "./dist/material.cjs"
+      }
+    },
+    "./vsi": {
+      "import": {
+        "types": "./dist/vsi.d.mts",
+        "default": "./dist/vsi.mjs"
+      },
+      "require": {
+        "types": "./dist/vsi.d.cts",
+        "default": "./dist/vsi.cjs"
+      }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
-  "types": "./dist/index.d.mts",
+  "types": "./dist/index.d.cts",
   "bin": {
     "file-icon": "./dist/cli/index.cjs"
   },
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "scripts": {
     "build": "tsdown",
     "clean": "rm -rf dist coverage node_modules package-lock.json && ni && nr build",
     "dev": "tsdown --watch",
     "knip": "knip",
-    "lint": "eslint src",
+    "lint": "eslint src cli",
     "prepare": "husky",
     "prepublishOnly": "npm run build",
     "release": "changelogen --release --push && npm run build && npm publish",
@@ -57,11 +84,11 @@
     "test": "vitest",
     "test:coverage": "vitest --coverage",
     "test:ui": "vitest --ui",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p cli"
   },
   "lint-staged": {
     "*.{js,ts}": "eslint --fix",
-    "*": "prettier --write ."
+    "*": "prettier --write --ignore-unknown"
   },
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
