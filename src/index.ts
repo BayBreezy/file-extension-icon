@@ -1,6 +1,38 @@
-// Main exports
-export { getMaterialFileIcon, getMaterialFolderIcon } from "./api/material";
-export { getVSIFileIcon, getVSIFolderIcon } from "./api/vsi";
+// Theme-agnostic API
+export {
+  createIconResolver,
+  getAssociations,
+  getFileIcon,
+  getFileIconInfo,
+  getFolderIcon,
+  getFolderIconInfo,
+  getIconByName,
+  getIconNames,
+} from "./api/unified";
+
+// Material Icon Theme
+export {
+  createMaterialIconResolver,
+  getMaterialAssociations,
+  getMaterialFileIcon,
+  getMaterialFileIconInfo,
+  getMaterialFolderIcon,
+  getMaterialFolderIconInfo,
+  getMaterialIconByName,
+  getMaterialIconNames,
+} from "./api/material";
+
+// VSCode Icons
+export {
+  createVSIIconResolver,
+  getVSIAssociations,
+  getVSIFileIcon,
+  getVSIFileIconInfo,
+  getVSIFolderIcon,
+  getVSIFolderIconInfo,
+  getVSIIconByName,
+  getVSIIconNames,
+} from "./api/vsi";
 
 // Type exports
 export type * from "./types/icons";

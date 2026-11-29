@@ -6,15 +6,35 @@ import * as vsi from "../vsi";
 
 describe("Entry points", () => {
   it("material entry exposes only the Material API", () => {
-    expect(Object.keys(material).sort()).toEqual(["getMaterialFileIcon", "getMaterialFolderIcon"]);
-    expect(material.getMaterialFileIcon).toBe(root.getMaterialFileIcon);
-    expect(material.getMaterialFolderIcon).toBe(root.getMaterialFolderIcon);
+    expect(Object.keys(material).sort()).toEqual([
+      "createMaterialIconResolver",
+      "getMaterialAssociations",
+      "getMaterialFileIcon",
+      "getMaterialFileIconInfo",
+      "getMaterialFolderIcon",
+      "getMaterialFolderIconInfo",
+      "getMaterialIconByName",
+      "getMaterialIconNames",
+    ]);
+    for (const key of Object.keys(material) as (keyof typeof material)[]) {
+      expect(material[key]).toBe(root[key]);
+    }
   });
 
   it("vsi entry exposes only the VSCode Icons API", () => {
-    expect(Object.keys(vsi).sort()).toEqual(["getVSIFileIcon", "getVSIFolderIcon"]);
-    expect(vsi.getVSIFileIcon).toBe(root.getVSIFileIcon);
-    expect(vsi.getVSIFolderIcon).toBe(root.getVSIFolderIcon);
+    expect(Object.keys(vsi).sort()).toEqual([
+      "createVSIIconResolver",
+      "getVSIAssociations",
+      "getVSIFileIcon",
+      "getVSIFileIconInfo",
+      "getVSIFolderIcon",
+      "getVSIFolderIconInfo",
+      "getVSIIconByName",
+      "getVSIIconNames",
+    ]);
+    for (const key of Object.keys(vsi) as (keyof typeof vsi)[]) {
+      expect(vsi[key]).toBe(root[key]);
+    }
   });
 });
 
