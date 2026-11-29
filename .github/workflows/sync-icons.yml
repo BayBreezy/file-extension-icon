@@ -1,0 +1,94 @@
+name: Sync Icon Data
+
+# Regenerates src/data from the latest Material Icon Theme and VSCode Icons
+# releases and opens a pull request for review. Nothing is published.
+#
+# Requires Settings → Actions → General → "Allow GitHub Actions to create and
+# approve pull requests" when using the default GITHUB_TOKEN.
+#
+# Note: pull requests opened with the default GITHUB_TOKEN do not trigger other
+# workflows (so CI won't run on them automatically). To have CI run, add a
+# fine-grained token with contents + pull-requests write access as the
+# ICON_SYNC_TOKEN secret; the workflow uses it when present.
+
+on:
+  schedule:
+    # 06:00 UTC on the 1st of every month
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+    inputs:
+      material-version:
+        description: "material-icon-theme version (npm), or latest"
+        default: "latest"
+        required: true
+      vsi-version:
+        description: "vscode-icons version (GitHub release), or latest"
+        default: "latest"
+        required: true
+      mode:
+        description: "merge keeps every existing key; replace uses upstream only (can remove keys: breaking)"
+        type: choice
+        options:
+          - merge
+          - replace
+        default: merge
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-icons
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Sync icon data
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync icon data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MATERIAL_VERSION: ${{ inputs.material-version || 'latest' }}
+          VSI_VERSION: ${{ inputs.vsi-version || 'latest' }}
+          MODE: ${{ inputs.mode || 'merge' }}
+        run: |
+          args=(--material "$MATERIAL_VERSION" --vsi "$VSI_VERSION" --summary "$RUNNER_TEMP/sync-summary.md")
+          if [ "$MODE" = "replace" ]; then args+=(--replace); fi
+          npm run sync:icons -- "${args[@]}"
+          cat "$RUNNER_TEMP/sync-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test -- --run
+
+      - name: Build package
+        run: npm run build
+
+      - name: Open pull request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.ICON_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: chore/sync-icon-data
+          delete-branch: true
+          add-paths: src/data
+          commit-message: "chore(data): sync icon data from upstream"
+          title: "chore(data): sync icon data from upstream"
+          body-path: ${{ runner.temp }}/sync-summary.md
+          labels: |
+            dependencies
+            automated
