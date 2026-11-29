@@ -13,13 +13,17 @@ on:
           - major
         default: "patch"
 
+# Bumps the version, updates CHANGELOG.md, pushes the commit and tag, then
+# hands off to the Release workflow (release.yml), which is the only workflow
+# allowed to publish to npm (trusted publishing).
+
 permissions:
   contents: write
-  id-token: write
+  actions: write # to start release.yml
 
 jobs:
   release:
-    name: Release & Publish
+    name: Bump Version & Start Release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -76,33 +80,15 @@ jobs:
           git push origin main
           git push origin v${{ steps.version.outputs.new_version }}
 
-      - name: Publish to npm
-        run: npm publish --provenance --access public
+      # Tags pushed with GITHUB_TOKEN don't trigger other workflows, so start
+      # release.yml explicitly. It publishes the version in package.json on main.
+      - name: Start Release workflow
+        run: gh workflow run release.yml --ref main
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-      - name: Read Changelog
-        id: changelog
-        run: |
-          # Extract the latest release notes from CHANGELOG.md
-          CONTENT=$(awk '/^## v${{ steps.version.outputs.new_version }}/{flag=1;next}/^## v/{flag=0}flag' CHANGELOG.md)
-          echo "content<<EOF" >> $GITHUB_OUTPUT
-          echo "$CONTENT" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ steps.version.outputs.new_version }}
-          name: Release v${{ steps.version.outputs.new_version }}
-          body: ${{ steps.changelog.outputs.content }}
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 🎉 Success Notification
         run: |
-          echo "✅ Successfully released v${{ steps.version.outputs.new_version }}"
-          echo "📦 Published to npm: https://www.npmjs.com/package/@baybreezy/file-extension-icon"
-          echo "🏷️ GitHub Release: https://github.com/${{ github.repository }}/releases/tag/v${{ steps.version.outputs.new_version }}"
+          echo "✅ Pushed v${{ steps.version.outputs.new_version }}"
+          echo "📦 The Release workflow is now publishing to npm and creating the GitHub release:"
+          echo "   https://github.com/${{ github.repository }}/actions/workflows/release.yml"

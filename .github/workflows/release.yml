@@ -1,13 +1,28 @@
 name: Release
 
+# Publishes to npm with trusted publishing (OIDC, no npm token) and creates the
+# GitHub release.
+#
+# Runs when a version tag is pushed (git push origin main --follow-tags), or
+# manually (Actions → Release → Run workflow) to publish the version in
+# package.json on the selected branch.
+#
+# npm trusted publisher settings for this package must name this file:
+# BayBreezy / file-extension-icon / release.yml
+
 on:
   push:
     tags:
       - "v*.*.*"
+  workflow_dispatch:
 
 permissions:
   contents: write
-  id-token: write
+  id-token: write # required for npm trusted publishing and provenance
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -26,6 +41,18 @@ jobs:
           registry-url: "https://registry.npmjs.org"
           cache: "npm"
 
+      - name: Get version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # A pushed tag must match package.json, or npm would publish the wrong version
+          if [[ "$GITHUB_REF" == refs/tags/* && "${GITHUB_REF#refs/tags/v}" != "$VERSION" ]]; then
+            echo "::error::Tag ${GITHUB_REF#refs/tags/} does not match package.json version $VERSION. Push the release commit with its tag: git push origin main --follow-tags"
+            exit 1
+          fi
+          echo "Releasing v$VERSION"
+
       - name: Install dependencies
         run: npm ci
 
@@ -38,52 +65,53 @@ jobs:
       - name: Check if version is already published
         id: check_version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          if npm view @baybreezy/file-extension-icon@$VERSION version 2>/dev/null; then
-            echo "already_published=true" >> $GITHUB_OUTPUT
+          VERSION=${{ steps.version.outputs.version }}
+          if npm view "@baybreezy/file-extension-icon@$VERSION" version 2>/dev/null; then
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
             echo "⚠️ Version $VERSION is already published to npm"
           else
-            echo "already_published=false" >> $GITHUB_OUTPUT
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
             echo "✅ Version $VERSION is not yet published"
           fi
 
+      # No NODE_AUTH_TOKEN: npm authenticates with the GitHub OIDC token via
+      # trusted publishing. Verbose logging shows the OIDC exchange result.
       - name: Publish to npm
         if: steps.check_version.outputs.already_published == 'false'
-        run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --provenance --access public --loglevel verbose
 
       - name: Skip publishing
         if: steps.check_version.outputs.already_published == 'true'
         run: echo "⏭️ Skipping npm publish - version already exists"
 
-      - name: Extract release notes
-        id: extract_notes
+      - name: Read changelog
+        id: changelog
         run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          VERSION=${{ steps.version.outputs.version }}
+          {
+            echo "content<<EOF"
+            awk -v v="## v$VERSION" '$0 == v {flag=1; next} /^## v/ {flag=0} flag' CHANGELOG.md
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: v${{ steps.version.outputs.version }}
           draft: false
           prerelease: false
           body: |
             ## Installation
 
-            \`\`\`bash
-            npm install @baybreezy/file-extension-icon@${{ steps.extract_notes.outputs.version }}
-            \`\`\`
+            ```bash
+            npm install @baybreezy/file-extension-icon@${{ steps.version.outputs.version }}
+            ```
 
-            ## What's Changed
-
-            See the full changelog below.
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            ${{ steps.changelog.outputs.content }}
 
       - name: Notify success
-        if: success()
         run: |
-          echo "✅ Successfully published version ${{ steps.extract_notes.outputs.version }} to npm"
-          echo "✅ GitHub release created"
+          echo "✅ Published v${{ steps.version.outputs.version }}: https://www.npmjs.com/package/@baybreezy/file-extension-icon"
+          echo "✅ GitHub release: https://github.com/${{ github.repository }}/releases/tag/v${{ steps.version.outputs.version }}"
