@@ -69,13 +69,11 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: false
-          files: |
-            *.tgz
           body: |
             ## Installation
 
             \`\`\`bash
-            npm install file-extension-icon@${{ steps.extract_notes.outputs.version }}
+            npm install @baybreezy/file-extension-icon@${{ steps.extract_notes.outputs.version }}
             \`\`\`
 
             ## What's Changed

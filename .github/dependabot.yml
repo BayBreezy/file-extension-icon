@@ -29,7 +29,27 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # Major updates are not grouped, so each one arrives as its own PR for review.
     ignore:
-      # Ignore major version updates for stability
-      - dependency-name: "*"
+      # typescript-eslint only supports TypeScript <6.1; TS 7 also drops the
+      # compiler API it relies on. Remove once typescript-eslint supports TS 7.
+      - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+
+  # Keep GitHub Actions versions current
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "UTC"
+    labels:
+      - "dependencies"
+      - "automated"
+    commit-message:
+      prefix: "ci(deps):"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
