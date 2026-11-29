@@ -1,5 +1,37 @@
 # Changelog
 
+## v0.0.6
+
+[compare changes](https://github.com/BayBreezy/file-extension-icon/compare/v0.0.5...v0.0.6)
+
+### 🚀 Enhancements
+
+- Output formats, path input, icon info, icon lookup by name and custom resolvers ([344451d](https://github.com/BayBreezy/file-extension-icon/commit/344451d))
+- Add React and Vue components ([1e024b3](https://github.com/BayBreezy/file-extension-icon/commit/1e024b3))
+- **cli:** Formats, open folders, scripted output and autocomplete browsing ([faff414](https://github.com/BayBreezy/file-extension-icon/commit/faff414))
+- Add icon data sync script and monthly sync workflow ([2272c7a](https://github.com/BayBreezy/file-extension-icon/commit/2272c7a))
+
+### 🔥 Performance
+
+- Add per-theme entry points and stop bundling icons into the CLI ([9521400](https://github.com/BayBreezy/file-extension-icon/commit/9521400))
+
+### 🩹 Fixes
+
+- Ignore Object.prototype keys when looking up icons ([f764450](https://github.com/BayBreezy/file-extension-icon/commit/f764450))
+
+### 📖 Documentation
+
+- Document new API, components, CLI options and icon sync ([e300a61](https://github.com/BayBreezy/file-extension-icon/commit/e300a61))
+
+### 🤖 CI
+
+- Type-check CLI and tests, fix release workflows, track actions ([2b6306e](https://github.com/BayBreezy/file-extension-icon/commit/2b6306e))
+- Check react and vue build outputs ([a2a3d08](https://github.com/BayBreezy/file-extension-icon/commit/a2a3d08))
+
+### ❤️ Contributors
+
+- Behon Baker ([@BayBreezy](https://github.com/BayBreezy))
+
 ## v0.0.5
 
 [compare changes](https://github.com/BayBreezy/file-extension-icon/compare/v0.0.4...v0.0.5)
