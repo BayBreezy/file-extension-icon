@@ -17,7 +17,7 @@ describe("Icon Map Utilities", () => {
     });
 
     it("should return undefined when key does not exist", () => {
-      const map = {
+      const map: IconMap = {
         js: "javascript",
         ts: "typescript",
       };
@@ -27,8 +27,15 @@ describe("Icon Map Utilities", () => {
     });
 
     it("should handle empty maps", () => {
-      const map = {};
+      const map: IconMap = {};
       expect(getIconFromMap(map, "any")).toBeUndefined();
+    });
+
+    it("should ignore inherited Object.prototype keys", () => {
+      const map: IconMap = { js: "javascript" };
+      for (const key of ["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"]) {
+        expect(getIconFromMap(map, key)).toBeUndefined();
+      }
     });
 
     it("should be case-sensitive", () => {

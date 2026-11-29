@@ -13,7 +13,9 @@ import type { IconCollection, IconMap } from "../types/icons";
  * ```
  */
 export function getIconFromMap<T extends IconMap>(map: T, key: keyof T): T[keyof T] | undefined {
-  if (key in map) {
+  // Own properties only: `in` would also match Object.prototype keys such as
+  // "constructor" or "toString" and return a function instead of an icon name.
+  if (Object.hasOwn(map, key)) {
     return map[key as keyof T];
   }
   return undefined;
