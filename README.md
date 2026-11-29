@@ -15,12 +15,16 @@ A complete rewrite of [`file-extension-icon-js`](https://github.com/minhazmiraz/
 - 🎨 **Two icon themes**: Material Icon Theme & VSCode Icons
 - 🔷 **TypeScript**: Full type safety with comprehensive type definitions
 - 📦 **Zero dependencies**: No runtime dependencies
-- 🌳 **Tree-shakeable**: Only bundle what you use
+- 🌳 **Tree-shakeable**: Per-theme entry points, so you only load the icons you use
 - 🔄 **Dual format**: ESM and CommonJS support
-- 🚀 **Modern build**: Built with Unbuild for optimal output
+- 🧾 **Output formats**: base64 data URI, URL-encoded data URI or raw SVG
+- 🛣️ **Paths welcome**: `src/app/package.json` resolves like `package.json`
+- 🧩 **Customizable**: add your own file/folder associations and SVG icons
+- ⚛️ **React & Vue components**: `<FileIcon name="index.ts" />`
+- 🚀 **Modern build**: Built with tsdown
 - ✅ **Well-tested**: Comprehensive test coverage
 - 📝 **Well-documented**: Full JSDoc comments and examples
-- 🖥️ **CLI included**: Interactive terminal tool for browsing and exporting icons
+- 🖥️ **CLI included**: Interactive and scriptable terminal tool for browsing and exporting icons
 
 ## 📦 Installation
 
@@ -58,6 +62,13 @@ const tsIcon = getVSIFileIcon("app.ts");
 const vsiFolderIcon = getVSIFolderIcon("src", true);
 ```
 
+File and folder names can also be paths (`/` or `\`); the last segment is used. Matching is case-insensitive.
+
+```ts
+getMaterialFileIcon("src/app/package.json"); // same as "package.json"
+getMaterialFolderIcon("project/src/", true); // same as "src"
+```
+
 ### Load Only One Theme
 
 If you only use one icon theme, import it from its own entry point. This loads just that theme's icon data, which keeps your bundle (and server start-up) much smaller:
@@ -74,21 +85,111 @@ import { getVSIFileIcon, getVSIFolderIcon } from "@baybreezy/file-extension-icon
 
 The root import (`@baybreezy/file-extension-icon`) still exports everything, as before.
 
-### Framework Examples
+### Output Formats
 
-#### React / Vue / Svelte
+Every icon function takes an optional `format`:
 
-```tsx
-import { getMaterialFileIcon } from "@baybreezy/file-extension-icon";
+| Format             | Returns                         | Use it for                            |
+| ------------------ | ------------------------------- | ------------------------------------- |
+| `"base64"` default | `data:image/svg+xml;base64,...` | `<img src>`, CSS `url()`, anywhere    |
+| `"utf8"`           | `data:image/svg+xml,%3Csvg ...` | Same places, ~23% smaller than base64 |
+| `"svg"`            | `<svg ...>...</svg>`            | Inline SVG, writing `.svg` files      |
 
-function FileIcon({ fileName }: { fileName: string }) {
-  const icon = getMaterialFileIcon(fileName);
-
-  return <img src={icon} alt={fileName} width={24} height={24} />;
-}
+```ts
+getMaterialFileIcon("index.ts", { format: "svg" });
+getMaterialFolderIcon("src", { open: true, format: "utf8" });
 ```
 
-#### HTML
+Encoded results are cached per icon, so repeated lookups are cheap.
+
+### One API for Both Themes
+
+```ts
+import { getFileIcon, getFolderIcon } from "@baybreezy/file-extension-icon";
+
+getFileIcon("index.ts"); // Material (default)
+getFileIcon("index.ts", { theme: "vsi", format: "svg" }); // VSCode Icons
+getFolderIcon("src", { theme: "vsi", open: true });
+```
+
+### Icon Details
+
+Find out which icon was picked and why:
+
+```ts
+import { getFileIconInfo } from "@baybreezy/file-extension-icon";
+
+getFileIconInfo("Dockerfile.dev");
+// {
+//   iconName: "docker",
+//   matchedBy: "fileName",     // "fileName" | "extension" | "folderName" | "default"
+//   matchedKey: "dockerfile.dev",
+//   svg: "<svg ...>",
+//   dataUri: "data:image/svg+xml;base64,..."
+// }
+```
+
+### Icons by Name
+
+```ts
+import { getAssociations, getIconByName, getIconNames } from "@baybreezy/file-extension-icon";
+
+getIconByName("typescript"); // Material file icon by icon name
+getIconByName("folder-src", { type: "folder", open: true, format: "svg" });
+getIconByName("nope"); // undefined
+
+getIconNames(); // { file: [...], folder: [...] } every icon in the theme
+getAssociations("vsi"); // { fileNames, extensions, folderNames } every name with a specific icon
+```
+
+### Custom Associations and Icons
+
+Layer your own names and SVGs on top of a theme. The built-in functions are not affected.
+
+```ts
+import { createIconResolver } from "@baybreezy/file-extension-icon";
+
+const icons = createIconResolver({
+  theme: "material",
+  extensions: { tpl: "html" }, // map to an existing icon
+  fileNames: { "acme.config": "acme" }, // map to a custom icon
+  fileIcons: { acme: "<svg ...>...</svg>" },
+  folderNames: { infra: "folder-server" },
+  folderIcons: { "my-folder": { closed: "<svg ...>", open: "<svg ...>" } },
+});
+
+icons.getFileIcon("page.tpl");
+icons.getFolderIcon("infra", { open: true });
+```
+
+Per-theme versions are available too: `createMaterialIconResolver()` and `createVSIIconResolver()`.
+
+### React and Vue Components
+
+`react` (17+) and `vue` (3.3+) are optional peer dependencies; install whichever you use.
+
+```tsx
+import { FileIcon, FolderIcon } from "@baybreezy/file-extension-icon/react";
+
+<FileIcon name="index.ts" />
+<FileIcon name="package.json" theme="vsi" size={24} alt="package.json" className="icon" />
+<FolderIcon name="src" open={isExpanded} />
+```
+
+```vue
+<script setup lang="ts">
+import { FileIcon, FolderIcon } from "@baybreezy/file-extension-icon/vue";
+</script>
+
+<template>
+  <FileIcon name="index.ts" />
+  <FolderIcon name="src" :open="isExpanded" theme="vsi" :size="24" />
+</template>
+```
+
+Both render an `<img>` (with `alt=""` by default, since the icon is usually decorative). Other attributes pass through to it.
+
+#### Other Frameworks / HTML
 
 ```html
 <script type="module">
@@ -104,15 +205,9 @@ function FileIcon({ fileName }: { fileName: string }) {
 ### Advanced Usage
 
 ```ts
-import {
-  convertToBase64,
-  createDataUri,
-  findIconInCollection,
-  getIconFromMap,
-  getMaterialFileIcon,
-} from "@baybreezy/file-extension-icon";
+import { getMaterialFileIcon } from "@baybreezy/file-extension-icon";
 
-// The package intelligently matches file names
+// The package intelligently matches file names, most specific first
 getMaterialFileIcon("app.component.ts"); // Matches Angular component
 getMaterialFileIcon("test.spec.ts"); // Matches test file
 getMaterialFileIcon("package.json"); // Matches package.json
@@ -126,74 +221,55 @@ getMaterialFileIcon("README.md");
 
 ## 📚 API Reference
 
-### Material Icons
+All icon functions return a base64 data URI unless you pass a `format`.
 
-#### `getMaterialFileIcon(fileName: string): string`
+### Theme-agnostic (root import only)
 
-Returns a base64-encoded SVG data URI for the given file name using the Material Icon theme.
+`theme` is `"material"` (default) or `"vsi"`.
 
-**Parameters:**
+| Function                                                     | Returns                                  |
+| ------------------------------------------------------------ | ---------------------------------------- |
+| `getFileIcon(fileName, { theme?, format? })`                 | `string`                                 |
+| `getFolderIcon(folderName, { theme?, open?, format? })`      | `string`                                 |
+| `getFileIconInfo(fileName, { theme? })`                      | `IconInfo`                               |
+| `getFolderIconInfo(folderName, { theme?, open? })`           | `IconInfo`                               |
+| `getIconByName(iconName, { theme?, type?, open?, format? })` | `string \| undefined`                    |
+| `getIconNames(theme?)`                                       | `{ file: string[]; folder: string[] }`   |
+| `getAssociations(theme?)`                                    | `{ fileNames; extensions; folderNames }` |
+| `createIconResolver({ theme?, ...customizations })`          | `IconResolver`                           |
 
-- `fileName` (string): The file name with or without path (e.g., `"index.js"`, `"src/app.ts"`)
+### Material Icons (`/material` or root)
 
-**Returns:** Base64-encoded data URI string
+| Function                                                      | Returns               |
+| ------------------------------------------------------------- | --------------------- |
+| `getMaterialFileIcon(fileName, { format? }?)`                 | `string`              |
+| `getMaterialFolderIcon(folderName, open?)`                    | `string`              |
+| `getMaterialFolderIcon(folderName, { open?, format? })`       | `string`              |
+| `getMaterialFileIconInfo(fileName)`                           | `IconInfo`            |
+| `getMaterialFolderIconInfo(folderName, open?)`                | `IconInfo`            |
+| `getMaterialIconByName(iconName, { type?, open?, format? }?)` | `string \| undefined` |
+| `getMaterialIconNames()`                                      | `IconNames`           |
+| `getMaterialAssociations()`                                   | `IconAssociations`    |
+| `createMaterialIconResolver(customizations?)`                 | `IconResolver`        |
 
-**Example:**
+### VSCode Icons (`/vsi` or root)
 
-```typescript
-const icon = getMaterialFileIcon("index.js");
-// => "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0..."
-```
+The same functions with a `VSI` prefix: `getVSIFileIcon`, `getVSIFolderIcon`, `getVSIFileIconInfo`, `getVSIFolderIconInfo`, `getVSIIconByName`, `getVSIIconNames`, `getVSIAssociations`, `createVSIIconResolver`.
 
-#### `getMaterialFolderIcon(folderName: string, open?: boolean): string`
+### `IconResolver`
 
-Returns a base64-encoded SVG data URI for the given folder name using the Material Icon theme.
+Returned by the `create*IconResolver` functions. Same behaviour as above, bound to one theme plus your customizations: `getFileIcon`, `getFolderIcon`, `getFileIconInfo`, `getFolderIconInfo`, `getIconByName`, `getIconNames`, `getAssociations`.
 
-**Parameters:**
+### Types
 
-- `folderName` (string): The folder name
-- `open` (boolean, optional): Whether to return the open folder icon. Default: `false`
-
-**Returns:** Base64-encoded data URI string
-
-**Example:**
-
-```typescript
-const closedIcon = getMaterialFolderIcon("components");
-const openIcon = getMaterialFolderIcon("components", true);
-```
-
-### VSCode Icons
-
-#### `getVSIFileIcon(fileName: string): string`
-
-Returns a base64-encoded SVG data URI for the given file name using the VSCode Icon theme.
-
-**Parameters:**
-
-- `fileName` (string): The file name with or without path
-
-**Returns:** Base64-encoded data URI string
-
-#### `getVSIFolderIcon(folderName: string, open?: boolean): string`
-
-Returns a base64-encoded SVG data URI for the given folder name using the VSCode Icon theme.
-
-**Parameters:**
-
-- `folderName` (string): The folder name
-- `open` (boolean, optional): Whether to return the open folder icon. Default: `false`
-
-**Returns:** Base64-encoded data URI string
+`IconTheme`, `IconFormat`, `IconOptions`, `FolderIconOptions`, `IconByNameOptions`, `IconInfo`, `IconNames`, `IconAssociations`, `IconCustomizations`, `IconResolver`, plus the key types `MaterialFileExtensionKeys`, `MaterialFileNameKeys`, `MaterialFolderNameKeys`, `VSIFileExtensionKeys`, `VSIFileNameKeys`, `VSIFolderNameKeys`.
 
 ### Utility Functions
-
-The package also exports utility functions for advanced use cases:
 
 ```typescript
 import {
   convertToBase64,
-  createDataUri,
+  createDataUri, // createDataUri(svg, "base64" | "utf8")
   findIconInCollection,
   getIconFromMap,
 } from "@baybreezy/file-extension-icon";
@@ -201,7 +277,7 @@ import {
 
 ## 🖥️ CLI Tool
 
-This package includes an interactive CLI tool for browsing and exporting icons!
+This package includes a CLI for browsing and exporting icons, interactively or from scripts.
 
 ```bash
 # Run interactively
@@ -209,13 +285,24 @@ npx file-icon
 
 # Or with flags for quick export
 npx file-icon -t material -y file -n "index.js" --copy
+
+# Save a raw SVG
+npx file-icon -n package.json -o package.svg
+
+# Print to stdout for piping (no prompts)
+npx file-icon -y folder -n src --open -p -f utf8
+
+# JSON with match details
+npx file-icon -n Dockerfile --json
 ```
 
 ### CLI Features
 
 - 🎨 Browse Material and VSCode icon themes
-- 🔍 Search by file/folder name or browse all icons
-- 📋 Copy to clipboard, save to file, or display in terminal
+- 🔍 Enter any file/folder name or path, or autocomplete over every known name
+- 📋 Copy to clipboard, save to file (`.svg` or `.txt`), or display in terminal
+- 🧾 base64, URL-encoded or raw SVG output
+- 🤖 `--print` and `--json` for scripts
 - ⚡ Fast and beautiful UI powered by Clack
 
 [📖 Full CLI Documentation](./cli/README.md)
@@ -272,7 +359,16 @@ npm run typecheck
 
 # Lint code
 npm run lint
+
+# Regenerate the icon data from the latest upstream themes
+npm run sync:icons
 ```
+
+### Updating the Icon Data
+
+`npm run sync:icons` downloads the latest [material-icon-theme](https://www.npmjs.com/package/material-icon-theme) package and [vscode-icons](https://github.com/vscode-icons/vscode-icons/releases) release and regenerates `src/data`. By default it merges: existing names are never removed, so the exported key types never lose members. Options: `--material <version>`, `--vsi <version>`, `--only material|vsi`, `--replace` (upstream data only, may remove names), `--dry-run`, `--summary <file.md>`.
+
+The **Sync Icon Data** GitHub workflow runs this monthly (or on demand) and opens a pull request with a summary for review.
 
 ## 🧪 Testing
 
@@ -314,7 +410,7 @@ This package is a complete TypeScript rewrite of [`file-extension-icon-js`](http
 
 ### Inspiration
 
-- [vscode-icons-js](https://github.com/dderevjanik/vscode-icons-js) by Dominik Dereǰanik
+- [vscode-icons-js](https://github.com/dderevjanik/vscode-icons-js) by Dominik Dereǰanik (the language-to-extension table in `scripts/language-extensions.json` comes from its data, MIT)
 - [file-icons-js](https://github.com/websemantics/file-icons-js) by Web Semantics
 
 ## 🔗 Links
