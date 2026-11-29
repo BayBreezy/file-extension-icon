@@ -1,6 +1,23 @@
 # Changelog
 
+## v0.0.7
+
+[compare changes](https://github.com/BayBreezy/file-extension-icon/compare/v0.0.5...v0.0.7)
+
+First npm release since v0.0.5. It contains all the changes listed under v0.0.6 below; v0.0.6 was tagged but never published to npm.
+
+### 🤖 CI
+
+- Publish with npm trusted publishing instead of an npm token, so releases now carry a provenance attestation
+- The Release workflow checks that a pushed tag matches the `package.json` version, and can be run manually
+
+### ❤️ Contributors
+
+- Behon Baker ([@BayBreezy](https://github.com/BayBreezy))
+
 ## v0.0.6
+
+> Not published to npm. These changes shipped in v0.0.7.
 
 [compare changes](https://github.com/BayBreezy/file-extension-icon/compare/v0.0.5...v0.0.6)
 
