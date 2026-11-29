@@ -122,7 +122,7 @@ jobs:
       - name: Check build output
         run: |
           ls -la dist/
-          for entry in index material vsi; do
+          for entry in index material vsi react vue; do
             for ext in cjs mjs d.cts d.mts; do
               test -f "dist/$entry.$ext" || { echo "Missing dist/$entry.$ext"; exit 1; }
             done
