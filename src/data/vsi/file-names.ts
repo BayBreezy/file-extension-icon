@@ -30,6 +30,7 @@ export const vsiFileExtensionsToIcons = {
   biml: "biml",
   "blade.php": "blade",
   blitzbasic: "blitzbasic",
+  blood: "blood",
   bolt: "bolt",
   bsq: "bosque",
   c: "c3",

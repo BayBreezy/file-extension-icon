@@ -628,6 +628,7 @@ export const materialFileExtensionsToIcons = {
   b: "brainfuck",
   bf: "brainfuck",
   bicep: "bicep",
+  blood: "blood",
   cob: "cobol",
   cbl: "cobol",
   gr: "grain",

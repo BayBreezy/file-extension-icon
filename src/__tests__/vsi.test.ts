@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getVSIFileIcon, getVSIFolderIcon } from "../api/vsi";
+import { getVSIFileIcon, getVSIFileIconInfo, getVSIFolderIcon } from "../api/vsi";
 
 describe("VSI Icons API", () => {
   describe("getVSIFileIcon", () => {
@@ -28,6 +28,17 @@ describe("VSI Icons API", () => {
     it("should return default icon for unknown extensions", () => {
       const result = getVSIFileIcon("unknown.xyz123");
       expect(result).toMatch(/^data:image\/svg\+xml;base64,/);
+    });
+
+    it("should resolve the Blood language icon for .blood files", () => {
+      const info = getVSIFileIconInfo("src/main.blood");
+      expect(info).toMatchObject({
+        iconName: "blood",
+        matchedBy: "extension",
+        matchedKey: "blood",
+      });
+      expect(info.svg).toContain("#dc1f3a");
+      expect(getVSIFileIcon("MAIN.BLOOD")).toBe(getVSIFileIcon("main.blood"));
     });
   });
 
